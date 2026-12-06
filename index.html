@@ -73,7 +73,7 @@ const USTAWIENIA = {
   sesjaTrwaGodz: 5,         // tyle godzin od startu sesji ma ona znacznik „TERAZ”
   domyslneTV: "",           // kanał, jeśli dzień/sesja nie ma własnego (puste = nic)
   rundaPrzyKazdymMeczu: false, // true = nazwa rundy nad każdym meczem; false = tylko gdy runda się zmienia
-  zrodloJSON: ""            // opcjonalnie: adres pliku meczow.json na GitHubie (puste = użyj listy poniżej)
+  zrodloJSON: "meczow.json"            // opcjonalnie: adres pliku meczow.json na GitHubie (puste = użyj listy poniżej)
 };
 
 /* =====================================================================
@@ -335,19 +335,27 @@ const DNI = [
     var h=Math.ceil(root.getBoundingClientRect().bottom)+8;
     try{parent.postMessage({lndWidget:"mecze",height:h},"*")}catch(e){}
   }
-  function start(d){
+  var gotowy=false, podglad=false;
+  function start(d,dzienISOpodglad){
     dane=(d||[]).slice().sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:0});
     dane.forEach(function(x){(x.sesje||[]).sort(function(a,b){return a.od<b.od?-1:1})});
-    idx=wyborStartowy(); rysuj();
-    setInterval(function(){ if(!dzienWybrany) rysuj() },60000);
+    idx=wyborStartowy(); dzienWybrany=null;
+    if(dzienISOpodglad) dane.forEach(function(x,i){if(x.data===dzienISOpodglad)idx=i});
+    rysuj();
+    if(gotowy) return; gotowy=true;
+    setInterval(function(){ if(!dzienWybrany&&!podglad) rysuj() },60000);
     window.addEventListener("resize",wysokosc);
     if(window.ResizeObserver) new ResizeObserver(wysokosc).observe(root);
     window.addEventListener("load",wysokosc);
   }
+  /* podgląd z panelu edycji (panel.html) */
+  window.addEventListener("message",function(e){
+    if(e.data&&e.data.lndPodglad&&Array.isArray(e.data.lndPodglad)){ podglad=true; start(e.data.lndPodglad,e.data.dzien) }
+  });
   if(USTAWIENIA.zrodloJSON){
     fetch(USTAWIENIA.zrodloJSON+(USTAWIENIA.zrodloJSON.indexOf("?")<0?"?":"&")+"t="+Date.now())
-      .then(function(r){return r.json()}).then(function(j){start(Array.isArray(j)?j:j.dni)})
-      .catch(function(){start(DNI)});
+      .then(function(r){return r.json()}).then(function(j){if(!podglad)start(Array.isArray(j)?j:j.dni)})
+      .catch(function(){if(!podglad)start(DNI)});
   } else start(DNI);
 })();
 </script>
