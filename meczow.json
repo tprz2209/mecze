@@ -7,7 +7,7 @@
    {"runda":"1. runda","a":"Jeffrey de Graaf|se","b":"David Fidler|cz"}
   ]}
  ]},
- {"data":"2026-12-12","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
+ {"data":"2026-12-12","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
   {"od":"13:40","mecze":[
    {"runda":"1. runda","a":"Scott Williams|gb-eng","b":"Jeffrey de Zwaan|nl"},
    {"runda":"1. runda","a":"(25) Cameron Menzies|gb-sct","b":"Jack Drayton|gb-eng"},
@@ -21,7 +21,7 @@
    {"runda":"1. runda","a":"Gabriel Clemens|de","b":"Mal Cuming|au"}
   ]}
  ]},
- {"data":"2026-12-13","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
+ {"data":"2026-12-13","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
   {"od":"13:40","mecze":[
    {"runda":"1. runda","a":"Ian White|gb-eng","b":"Kam Weng Cheng|mo"},
    {"runda":"1. runda","a":"Connor Scutt|gb-eng","b":"Carl Wilson|gb-eng"},
@@ -35,7 +35,7 @@
    {"runda":"1. runda","a":"(18) Gary Anderson|gb-sct","b":"Jurjen van der Velde|nl"}
   ]}
  ]},
- {"data":"2026-12-14","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
+ {"data":"2026-12-14","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
   {"od":"20:15","mecze":[
    {"runda":"1. runda","a":"Kim Huybrechts|be","b":"Haruki Muramatsu|jp"},
    {"runda":"1. runda","a":"(24) Rob Cross|gb-eng","b":"Derek Coulson|gb-wls"},
@@ -43,7 +43,7 @@
    {"runda":"1. runda","a":"Michael Smith|gb-eng","b":"Brody Klinge|au"}
   ]}
  ]},
- {"data":"2026-12-15","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
+ {"data":"2026-12-15","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
   {"od":"13:40","mecze":[
    {"runda":"1. runda","a":"Justin Hood|gb-eng","b":"Daniel Larsson|se"},
    {"runda":"1. runda","a":"(31) Daryl Gurney|gb-nir","b":"Andras Borbely|hu"},
@@ -57,7 +57,7 @@
    {"runda":"1. runda","a":"(22) Damon Heta|au","b":"Anton Oestlund|se"}
   ]}
  ]},
- {"data":"2026-12-16","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
+ {"data":"2026-12-16","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
   {"od":"13:40","mecze":[
    {"runda":"1. runda","a":"Sebastian Białecki|pl","b":"Christian Perez|ph"},
    {"runda":"1. runda","a":"Rob Owen|gb-wls","b":"David Cameron|ca"},
@@ -71,7 +71,7 @@
    {"runda":"1. runda","a":"(30) Niko Springer|de","b":"Tom Bissell|gb-eng"}
   ]}
  ]},
- {"data":"2026-12-17","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
+ {"data":"2026-12-17","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
   {"od":"13:40","mecze":[
    {"runda":"1. runda","a":"Mensur Suljović|at","b":"Stef Kosters|nl"},
    {"runda":"1. runda","a":"Ritchie Edhouse|gb-eng","b":"Darius Labanauskas|lt"},
@@ -85,7 +85,7 @@
    {"runda":"1. runda","a":"Ricky Evans|gb-eng","b":"Darryl Pilgrim|gb-eng"}
   ]}
  ]},
- {"data":"2026-12-18","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
+ {"data":"2026-12-18","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
   {"od":"13:40","mecze":[
    {"runda":"1. runda","a":"Brendan Dolan|ie","b":"Ryuta Arihara|jp"},
    {"runda":"1. runda","a":"(27) Ryan Joyce|gb-eng","b":"Leon Weber|de"},
@@ -99,7 +99,7 @@
    {"runda":"1. runda","a":"(29) William O’Connor|ie","b":"Lihao Wen|cn"}
   ]}
  ]},
- {"data":"2026-12-19","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
+ {"data":"2026-12-19","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
   {"od":"13:40","mecze":[
    {"runda":"1. runda","a":"Richard Veenstra|nl","b":"Man Lok Leung|hk"},
    {"runda":"1. runda","a":"Dave Chisnall|gb-eng","b":"Lisa Ashton|gb-eng"},
@@ -111,6 +111,11 @@
    {"runda":"1. runda","a":"Ricardo Pietreczko|de","b":"Daniel Klose|de"},
    {"runda":"1. runda","a":"(9) Nathan Aspinall|gb-eng","b":"Jimmy van Schie|nl"},
    {"runda":"1. runda","a":"(19) Luke Woodhouse|gb-eng","b":"Ben Robb|nz"}
+  ]}
+ ]},
+ {"data":"2026-12-20","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
+  {"od":"20:15","mecze":[
+   {"runda":"2. runda","a":"Jamie Lewis|gb-wls","b":"Krzysztof Ratajczak|pl"}
   ]}
  ]}
 ]}
