@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Najbliższe mecze – Łączy Nas Dart</title>
+<style>
+/* ===== KOLORY – tu zmieniasz wygląd ===== */
+:root{
+  --tlo:transparent;          /* tło widżetu (transparent = tło strony) */
+  --karta:#efefef;            /* tło wierszy */
+  --karta-2:#e4e4e4;          /* co drugi wiersz */
+  --naglowek:#cfcfcf;         /* pasek dnia i sesji */
+  --tekst:#1c2434;
+  --tekst-2:#5b6475;
+  --akcent:#2563eb;
+  --live:#d93025;
+  --linia:#bdbdbd;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--tlo);font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--tekst)}
+.w{max-width:900px;margin:0 auto;padding:4px}
+.tytul{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 6px;color:#fff}
+.tytul b{font-size:1.1rem}
+.tytul small{font-style:italic;opacity:.8}
+.nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:stretch;background:var(--naglowek);border:1px solid var(--linia);border-bottom:2px solid #8d8d8d}
+.nav button{font:inherit;font-size:1.6rem;line-height:1;border:0;background:transparent;color:var(--akcent);cursor:pointer;padding:6px 0}
+.nav button:hover:not(:disabled){background:rgba(0,0,0,.08)}
+.nav button:disabled{color:#9a9a9a;cursor:default}
+.nav .d{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;text-align:center}
+.nav .d b{font-size:1rem}
+.nav .d span{font-size:.78rem;color:var(--tekst-2)}
+.sesja{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#dcdcdc;border:1px solid var(--linia);border-top:0;padding:6px 12px;font-weight:700;font-size:.9rem}
+.sesja .godz{color:var(--akcent)}
+.sesja small{font-weight:400;color:var(--tekst-2)}
+.runda{background:#e9e9e9;border:1px solid var(--linia);border-top:0;padding:3px 12px;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--tekst-2)}
+.mecz{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--karta);border:1px solid var(--linia);border-top:0;padding:9px 12px;font-size:.95rem}
+.mecz:nth-of-type(even){background:var(--karta-2)}
+.z{display:flex;align-items:center;gap:6px;min-width:0}
+.z.a{justify-content:flex-end;text-align:right}
+.z img{width:16px;height:auto;flex:none}
+.z span{overflow-wrap:anywhere}
+.vs{color:var(--tekst-2);font-size:.85rem;min-width:28px;text-align:center}
+.wynik{font-weight:700;color:var(--tekst)}
+.live{background:var(--live);color:#fff;font-size:.65rem;border-radius:3px;padding:1px 6px;letter-spacing:.04em}
+.pasek{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 0;font-size:.8rem;color:#fff}
+.pasek button{font:inherit;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:4px;padding:3px 10px;cursor:pointer}
+.pasek button:hover{background:rgba(255,255,255,.15)}
+.pusto{background:var(--karta);border:1px solid var(--linia);border-top:0;padding:14px;text-align:center;color:var(--tekst-2)}
+.lista{touch-action:pan-y}
+/* telefon: zawodnicy jeden pod drugim */
+@media (max-width:560px){
+  .mecz{grid-template-columns:1fr;row-gap:3px;padding:9px 12px}
+  .z.a{justify-content:flex-end;text-align:left;flex-direction:row-reverse}
+  .vs{display:none}
+}
+</style>
+</head>
+<body>
+<div class="w" id="w"></div>
+
+<script>
+/* =====================================================================
+   1) USTAWIENIA
+   ===================================================================== */
+const USTAWIENIA = {
+  tytul: "Najbliższe mecze",
+  dzienStartowy: "auto",    // "auto" = dziś (lub najbliższy dzień z meczami) albo konkretny dzień, np. "2026-12-16"
+  tylkoDniZMeczami: true,   // strzałki przeskakują tylko między dniami z meczami
+  sesjaTrwaGodz: 5,         // tyle godzin od startu sesji ma ona znacznik „TERAZ”
+  domyslneTV: "",           // kanał, jeśli dzień/sesja nie ma własnego (puste = nic)
+  rundaPrzyKazdymMeczu: false, // true = nazwa rundy nad każdym meczem; false = tylko gdy runda się zmienia
+  zrodloJSON: ""            // opcjonalnie: adres pliku meczow.json na GitHubie (puste = użyj listy poniżej)
+};
+
+/* =====================================================================
+   2) HARMONOGRAM – tu dodajesz i usuwasz dni, sesje i mecze
+   Dzień:   data (RRRR-MM-DD), turniej, tv (kanał dla całego dnia), sesje
+   Sesja:   od (godzina startu, czas polski), runda (domyślna dla sesji),
+            mecze, opcjonalnie własne tv
+   Mecz:    { runda:"1. runda", a:"Zawodnik|kod", b:"Zawodnik|kod" }
+            opcjonalnie wynik:  { ..., wynik:"3:1" }
+            (runda przy każdym meczu; pole runda przy sesji jest opcjonalne
+             i działa jako domyślna. Dozwolony też krótki zapis tekstowy:
+             "A|pl - B|nl = 3:1 # 2. runda")
+   Kody flag: 2 litery kraju (pl nl de be us ca au at cz se no ph jp hk cn in tr ...)
+              oraz gb-eng gb-sct gb-wls gb-nir
+   ===================================================================== */
+const DNI = [
+  { data:"2026-12-11", turniej:"MŚ PDC", tv:"CANAL+ Sport 5", sesje:[
+    { od:"20:15", mecze:[
+      { runda:"1. runda", a:"(32) Joe Cullen|gb-eng", b:"Tommy Morris|gb-eng" },
+      { runda:"1. runda", a:"Max Hopp|de", b:"Greg Ritchie|gb-sct" },
+      { runda:"1. runda", a:"(1) Luke Littler|gb-eng", b:"Christian Kist|nl" },
+      { runda:"1. runda", a:"Jeffrey de Graaf|se", b:"David Fidler|cz" },
+    ] },
+  ] },
+  { data:"2026-12-12", turniej:"MŚ PDC", tv:"CANAL+ Sport 5", sesje:[
+    { od:"13:40", mecze:[
+      { runda:"1. runda", a:"Scott Williams|gb-eng", b:"Jeffrey de Zwaan|nl" },
+      { runda:"1. runda", a:"(25) Cameron Menzies|gb-sct", b:"Jack Drayton|gb-eng" },
+      { runda:"1. runda", a:"Callan Rydz|gb-eng", b:"Kaya Baysal|tr" },
+      { runda:"1. runda", a:"(11) Wessel Nijman|nl", b:"Jamai van den Herik|nl" },
+    ] },
+    { od:"20:15", mecze:[
+      { runda:"1. runda", a:"Maik Kuivenhoven|nl", b:"Adam Sevada|us" },
+      { runda:"1. runda", a:"(26) Niels Zonneveld|nl", b:"Gary Mawson|us" },
+      { runda:"1. runda", a:"(8) James Wade|gb-eng", b:"Beau Greaves|gb-eng" },
+      { runda:"1. runda", a:"Gabriel Clemens|de", b:"Mal Cuming|au" },
+    ] },
+  ] },
+  { data:"2026-12-13", turniej:"MŚ PDC", tv:"CANAL+ Sport 5", sesje:[
+    { od:"13:40", mecze:[
+      { runda:"1. runda", a:"Ian White|gb-eng", b:"Kam Weng Cheng|mo" },
+      { runda:"1. runda", a:"Connor Scutt|gb-eng", b:"Carl Wilson|gb-eng" },
+      { runda:"1. runda", a:"(28) Andrew Gilding|gb-eng", b:"Lok Yin Lee|hk" },
+      { runda:"1. runda", a:"(16) Chris Dobey|gb-eng", b:"Cor Dekker|no" },
+    ] },
+    { od:"20:15", mecze:[
+      { runda:"1. runda", a:"Madars Razma|lv", b:"Paolo Nebrida|ph" },
+      { runda:"1. runda", a:"Lukas Wenig|de", b:"Vicky Pruim|se" },
+      { runda:"1. runda", a:"(2) Gian van Veen|nl", b:"Fred Krueger|us" },
+      { runda:"1. runda", a:"(18) Gary Anderson|gb-sct", b:"Jurjen van der Velde|nl" },
+    ] },
+  ] },
+  { data:"2026-12-14", turniej:"MŚ PDC", tv:"CANAL+ Sport 5", sesje:[
+    { od:"20:15", mecze:[
+      { runda:"1. runda", a:"Kim Huybrechts|be", b:"Haruki Muramatsu|jp" },
+      { runda:"1. runda", a:"(24) Rob Cross|gb-eng", b:"Derek Coulson|gb-wls" },
+      { runda:"1. runda", a:"(7) Ross Smith|gb-eng", b:"Rusty-Jake Rodriguez|at" },
+      { runda:"1. runda", a:"Michael Smith|gb-eng", b:"Brody Klinge|au" },
+    ] },
+  ] },
+  { data:"2026-12-15", turniej:"MŚ PDC", tv:"CANAL+ Sport 5", sesje:[
+    { od:"13:40", mecze:[
+      { runda:"1. runda", a:"Justin Hood|gb-eng", b:"Daniel Larsson|se" },
+      { runda:"1. runda", a:"(31) Daryl Gurney|gb-nir", b:"Andras Borbely|hu" },
+      { runda:"1. runda", a:"Alan Soutar|gb-sct", b:"Alexander Merkx|nl" },
+      { runda:"1. runda", a:"(14) Ryan Searle|gb-eng", b:"Tom Sykes|gb-eng" },
+    ] },
+    { od:"20:15", mecze:[
+      { runda:"1. runda", a:"Cristo Reyes|es", b:"Archie Self|gb-eng" },
+      { runda:"1. runda", a:"James Hurrell|gb-eng", b:"Charlie Manby|gb-eng" },
+      { runda:"1. runda", a:"(5) Jonny Clayton|gb-wls", b:"Joe Hunt|gb-eng" },
+      { runda:"1. runda", a:"(22) Damon Heta|au", b:"Anton Oestlund|se" },
+    ] },
+  ] },
+  { data:"2026-12-16", turniej:"MŚ PDC", tv:"CANAL+ Sport 5", sesje:[
+    { od:"13:40", mecze:[
+      { runda:"1. runda", a:"Sebastian Białecki|pl", b:"Christian Perez|ph" },
+      { runda:"1. runda", a:"Rob Owen|gb-wls", b:"David Cameron|ca" },
+      { runda:"1. runda", a:"(17) Kevin Doets|nl", b:"Dawid Herberg|pl" },
+      { runda:"1. runda", a:"(13) Josh Rock|gb-nir", b:"Adam Gawlas|cz" },
+    ] },
+    { od:"20:15", mecze:[
+      { runda:"1. runda", a:"Karel Sedlacek|cz", b:"David Munyua|ke" },
+      { runda:"1. runda", a:"Raymond van Barneveld|nl", b:"Gemma Hayter|gb-eng" },
+      { runda:"1. runda", a:"(4) Luke Humphries|gb-eng", b:"Owen Bates|gb-eng" },
+      { runda:"1. runda", a:"(30) Niko Springer|de", b:"Tom Bissell|gb-eng" },
+    ] },
+  ] },
+  { data:"2026-12-17", turniej:"MŚ PDC", tv:"CANAL+ Sport 5", sesje:[
+    { od:"13:40", mecze:[
+      { runda:"1. runda", a:"Mensur Suljović|at", b:"Stef Kosters|nl" },
+      { runda:"1. runda", a:"Ritchie Edhouse|gb-eng", b:"Darius Labanauskas|lt" },
+      { runda:"1. runda", a:"(23) Dirk van Duijvenbode|nl", b:"Rudie van Staden|za" },
+      { runda:"1. runda", a:"(10) Stephen Bunting|gb-eng", b:"Motomu Sakai|jp" },
+    ] },
+    { od:"20:15", mecze:[
+      { runda:"1. runda", a:"Bradley Brooks|gb-eng", b:"Paul Krohne|de" },
+      { runda:"1. runda", a:"(20) Jermaine Wattimena|nl", b:"Jesus Salate|ar" },
+      { runda:"1. runda", a:"(3) Gerwyn Price|gb-wls", b:"Raymond Smith|au" },
+      { runda:"1. runda", a:"Ricky Evans|gb-eng", b:"Darryl Pilgrim|gb-eng" },
+    ] },
+  ] },
+  { data:"2026-12-18", turniej:"MŚ PDC", tv:"CANAL+ Sport 5", sesje:[
+    { od:"13:40", mecze:[
+      { runda:"1. runda", a:"Brendan Dolan|ie", b:"Ryuta Arihara|jp" },
+      { runda:"1. runda", a:"(27) Ryan Joyce|gb-eng", b:"Leon Weber|de" },
+      { runda:"1. runda", a:"Peter Wright|gb-sct", b:"Henry Coates|gb-eng" },
+      { runda:"1. runda", a:"(12) Martin Schindler|de", b:"Mario Vandenbogaerde|be" },
+    ] },
+    { od:"20:15", mecze:[
+      { runda:"1. runda", a:"Mickey Mansell|ie", b:"Cam Crabtree|gb-eng" },
+      { runda:"1. runda", a:"Keane Barry|ie", b:"Fallon Sherrock|gb-eng" },
+      { runda:"1. runda", a:"(6) Michael van Gerwen|nl", b:"Jose Marques|pt" },
+      { runda:"1. runda", a:"(29) William O’Connor|ie", b:"Lihao Wen|cn" },
+    ] },
+  ] },
+  { data:"2026-12-19", turniej:"MŚ PDC", tv:"CANAL+ Sport 5", sesje:[
+    { od:"13:40", mecze:[
+      { runda:"1. runda", a:"Richard Veenstra|nl", b:"Man Lok Leung|hk" },
+      { runda:"1. runda", a:"Dave Chisnall|gb-eng", b:"Lisa Ashton|gb-eng" },
+      { runda:"1. runda", a:"(21) Krzysztof Ratajski|pl", b:"Jim Long|ca" },
+      { runda:"1. runda", a:"(15) Danny Noppert|nl", b:"Brayden Hall|ca" },
+    ] },
+    { od:"20:15", mecze:[
+      { runda:"1. runda", a:"Mike de Decker|be", b:"Nitin Kumar|in" },
+      { runda:"1. runda", a:"Ricardo Pietreczko|de", b:"Daniel Klose|de" },
+      { runda:"1. runda", a:"(9) Nathan Aspinall|gb-eng", b:"Jimmy van Schie|nl" },
+      { runda:"1. runda", a:"(19) Luke Woodhouse|gb-eng", b:"Ben Robb|nz" },
+    ] },
+  ] }
+];
+
+/* =====================================================================
+   3) KOD WIDŻETU – dalej nie trzeba nic zmieniać
+   ===================================================================== */
+(function(){
+  var TZ="Europe/Warsaw";
+  var FLAGI_INNE={
+    "gb-eng":"https://emoji.discourse-cdn.com/twitter/england.png?v=12",
+    "gb-sct":"https://emoji.discourse-cdn.com/twitter/scotland.png?v=12",
+    "gb-wls":"https://emoji.discourse-cdn.com/twitter/wales.png?v=12",
+    "gb-nir":"https://laczynasdart.pl/wp-content/uploads/2024/02/ilrflag3.png"
+  };
+  function flaga(kod){
+    if(!kod) return "";
+    kod=String(kod).toLowerCase().trim();
+    if(FLAGI_INNE[kod]) return FLAGI_INNE[kod];
+    if(!/^[a-z]{2}$/.test(kod)) return "";
+    var h=function(c){return (0x1F1E6+c.charCodeAt(0)-97).toString(16)};
+    return "https://s.w.org/images/core/emoji/15.0.3/svg/"+h(kod[0])+"-"+h(kod[1])+".svg";
+  }
+  function offsetMs(t){
+    var p=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(new Date(t)),o={};
+    p.forEach(function(x){o[x.type]=x.value});
+    return Date.UTC(+o.year,+o.month-1,+o.day,+o.hour,+o.minute,+o.second)-t;
+  }
+  /* „RRRR-MM-DD” + „GG:MM” w czasie polskim -> Date (uwzględnia czas letni) */
+  function parsuj(data,godz){
+    var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(data||""), g=/^(\d{1,2}):(\d{2})$/.exec(godz||"");
+    if(!m||!g) return null;
+    var guess=Date.UTC(+m[1],+m[2]-1,+m[3],+g[1],+g[2]);
+    var t=guess-offsetMs(guess);
+    return new Date(guess-offsetMs(t));
+  }
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function dzienISO(d){return new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}
+  function dodajDni(iso,n){return new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)+n)).toISOString().slice(0,10)}
+  function opisDnia(iso,dzis){
+    var d=new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10),12));
+    var n=new Intl.DateTimeFormat("pl-PL",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}).format(d);
+    var etk=iso===dzis?"Dzisiaj":iso===dodajDni(dzis,1)?"Jutro":iso===dodajDni(dzis,-1)?"Wczoraj":"";
+    return {glowna:n.charAt(0).toUpperCase()+n.slice(1),dod:etk};
+  }
+  /* "Imię Nazwisko|kod" -> {n,k} */
+  function zawodnik(txt){var p=String(txt).split("|");return {n:p[0].trim(),k:(p[1]||"").trim()}}
+  function mecz(linia){
+    if(linia&&typeof linia==="object")
+      return {a:zawodnik(linia.a),b:zawodnik(linia.b),wynik:linia.wynik||"",runda:linia.runda||""};
+    var w="",r="",l=String(linia),i=l.lastIndexOf(" # ");
+    if(i>0){r=l.slice(i+3).trim();l=l.slice(0,i)}
+    i=l.lastIndexOf(" = ");
+    if(i>0){w=l.slice(i+3).trim();l=l.slice(0,i)}
+    var p=l.split(" - ");
+    return {a:zawodnik(p[0]),b:zawodnik(p[1]||""),wynik:w,runda:r};
+  }
+  function htmlZ(z,kl){
+    var u=flaga(z.k), im=u?'<img src="'+u+'" alt="">':'';
+    return '<div class="z '+kl+'">'+(kl==="a"?'<span>'+esc(z.n)+'</span>'+im:im+'<span>'+esc(z.n)+'</span>')+'</div>';
+  }
+
+  var root=document.getElementById("w"), dane=[], idx=0, dzienWybrany=null;
+
+  function wyborStartowy(){
+    var dzis=dzienISO(new Date()), c=USTAWIENIA.dzienStartowy, cel=(c&&c!=="auto")?c:dzis;
+    for(var i=0;i<dane.length;i++) if(dane[i].data>=cel) return i;
+    return Math.max(dane.length-1,0);
+  }
+  function ruch(n){
+    if(USTAWIENIA.tylkoDniZMeczami){var k=idx+n; if(k<0||k>=dane.length) return; idx=k; dzienWybrany=null}
+    else{
+      var nowy=dodajDni(dzienWybrany||dane[idx].data,n), j=-1;
+      dane.forEach(function(d,i){if(d.data===nowy)j=i});
+      if(j>=0){idx=j;dzienWybrany=null}else dzienWybrany=nowy;
+    }
+    rysuj();
+  }
+  function dzis(){idx=wyborStartowy();dzienWybrany=null;rysuj()}
+
+  function rysuj(){
+    var teraz=new Date(), dzisISO=dzienISO(teraz);
+    var html='<div class="tytul"><b>'+esc(USTAWIENIA.tytul)+'</b><small>czas polski</small></div>';
+    if(!dane.length){root.innerHTML=html+'<div class="pusto">Brak zaplanowanych meczów.</div>';return wysokosc()}
+    var iso=dzienWybrany||dane[idx].data;
+    var dz=null; dane.forEach(function(d){if(d.data===iso)dz=d});
+    var e=opisDnia(iso,dzisISO);
+    var pierwszy=dzienWybrany?iso<=dane[0].data:idx===0, ostatni=dzienWybrany?iso>=dane[dane.length-1].data:idx===dane.length-1;
+    var info=[];
+    if(dz){ if(dz.turniej) info.push(dz.turniej) }
+    html+='<div class="nav"><button id="poprz" aria-label="Poprzedni dzień"'+(pierwszy?' disabled':'')+'>‹</button>'
+      +'<div class="d"><b>'+esc(e.glowna)+'</b><span>'+esc([e.dod].concat(info).filter(Boolean).join(" · "))+'</span></div>'
+      +'<button id="nast" aria-label="Następny dzień"'+(ostatni?' disabled':'')+'>›</button></div><div class="lista">';
+    if(!dz||!dz.sesje||!dz.sesje.length) html+='<div class="pusto">Tego dnia nie ma zaplanowanych meczów.</div>';
+    else dz.sesje.forEach(function(s){
+      var start=parsuj(iso,s.od), trwa=start&&teraz>=start&&teraz-start<USTAWIENIA.sesjaTrwaGodz*36e5;
+      var tv=s.tv||dz.tv||USTAWIENIA.domyslneTV;
+      html+='<div class="sesja"><span>Sesja od <span class="godz">'+esc(s.od)+'</span>'+(trwa?' <span class="live">TERAZ</span>':'')+'</span>'+(tv?'<small>'+esc(tv)+'</small>':'')+'</div>';
+      var ostR=null;
+      (s.mecze||[]).forEach(function(l){
+        var m=mecz(l), r=m.runda||s.runda||"";
+        if(r!==ostR||USTAWIENIA.rundaPrzyKazdymMeczu){ if(r) html+='<div class="runda">'+esc(r)+'</div>'; ostR=r }
+        html+='<div class="mecz">'+htmlZ(m.a,"a")+'<div class="vs">'+(m.wynik?'<span class="wynik">'+esc(m.wynik)+'</span>':'–')+'</div>'+htmlZ(m.b,"b")+'</div>';
+      });
+    });
+    html+='</div><div class="pasek"><span>'+(dz&&!dzienWybrany?(idx+1)+' / '+dane.length+' dni':'')+'</span>'
+      +(iso!==dzisISO?'<button id="dzis">Dziś</button>':'<span></span>')+'</div>';
+    root.innerHTML=html;
+    document.getElementById("poprz").onclick=function(){ruch(-1)};
+    document.getElementById("nast").onclick=function(){ruch(1)};
+    var b=document.getElementById("dzis"); if(b) b.onclick=dzis;
+    wysokosc();
+  }
+  var x0=null,y0=null;
+  root.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  root.addEventListener("touchend",function(e){
+    if(x0==null) return; var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5) ruch(dx<0?1:-1);
+  },{passive:true});
+  document.addEventListener("keydown",function(e){ if(e.key==="ArrowLeft") ruch(-1); else if(e.key==="ArrowRight") ruch(1) });
+  function wysokosc(){
+    try{parent.postMessage({lndWidget:"mecze",height:document.documentElement.scrollHeight},"*")}catch(e){}
+  }
+  function start(d){
+    dane=(d||[]).slice().sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:0});
+    dane.forEach(function(x){(x.sesje||[]).sort(function(a,b){return a.od<b.od?-1:1})});
+    idx=wyborStartowy(); rysuj();
+    setInterval(function(){ if(!dzienWybrany) rysuj() },60000);
+    window.addEventListener("resize",wysokosc);
+  }
+  if(USTAWIENIA.zrodloJSON){
+    fetch(USTAWIENIA.zrodloJSON+(USTAWIENIA.zrodloJSON.indexOf("?")<0?"?":"&")+"t="+Date.now())
+      .then(function(r){return r.json()}).then(function(j){start(Array.isArray(j)?j:j.dni)})
+      .catch(function(){start(DNI)});
+  } else start(DNI);
+})();
+</script>
+</body>
+</html>
