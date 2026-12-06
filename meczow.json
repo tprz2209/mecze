@@ -1,116 +1,467 @@
-{"dni":[
- {"data":"2026-12-11","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
-  {"od":"20:15","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]","wynik":"3-0","sr":["90,85","99,12"]},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]}
- ]},
- {"data":"2026-12-12","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
-  {"od":"13:40","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]},
-  {"od":"20:15","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]}
- ]},
- {"data":"2026-12-13","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
-  {"od":"13:40","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]},
-  {"od":"20:15","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]}
- ]},
- {"data":"2026-12-14","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
-  {"od":"20:15","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]}
- ]},
- {"data":"2026-12-15","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
-  {"od":"13:40","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]},
-  {"od":"20:15","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]}
- ]},
- {"data":"2026-12-16","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
-  {"od":"13:40","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]},
-  {"od":"20:15","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]}
- ]},
- {"data":"2026-12-17","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
-  {"od":"13:40","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]},
-  {"od":"20:15","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]}
- ]},
- {"data":"2026-12-18","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
-  {"od":"13:40","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]},
-  {"od":"20:15","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]}
- ]},
- {"data":"2026-12-19","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
-  {"od":"13:40","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]},
-  {"od":"20:15","mecze":[
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"},
-   {"runda":"1. runda","a":"[object Object]","b":"[object Object]"}
-  ]}
- ]}
-]}
+{
+ "dni": [
+  {
+   "data": "2026-12-11",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "(32) Joe Cullen|gb-eng",
+       "b": "Tommy Morris|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Max Hopp|de",
+       "b": "Greg Ritchie|gb-sct"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(1) Luke Littler|gb-eng",
+       "b": "Christian Kist|nl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Jeffrey de Graaf|se",
+       "b": "David Fidler|cz"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-12",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Scott Williams|gb-eng",
+       "b": "Jeffrey de Zwaan|nl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(25) Cameron Menzies|gb-sct",
+       "b": "Jack Drayton|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Callan Rydz|gb-eng",
+       "b": "Kaya Baysal|tr"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(11) Wessel Nijman|nl",
+       "b": "Jamai van den Herik|nl"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Maik Kuivenhoven|nl",
+       "b": "Adam Sevada|us"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(26) Niels Zonneveld|nl",
+       "b": "Gary Mawson|us"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(8) James Wade|gb-eng",
+       "b": "Beau Greaves|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Gabriel Clemens|de",
+       "b": "Mal Cuming|au"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-13",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Ian White|gb-eng",
+       "b": "Kam Weng Cheng|mo"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Connor Scutt|gb-eng",
+       "b": "Carl Wilson|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(28) Andrew Gilding|gb-eng",
+       "b": "Lok Yin Lee|hk"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(16) Chris Dobey|gb-eng",
+       "b": "Cor Dekker|no"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Madars Razma|lv",
+       "b": "Paolo Nebrida|ph"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Lukas Wenig|de",
+       "b": "Vicky Pruim|se"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(2) Gian van Veen|nl",
+       "b": "Fred Krueger|us"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(18) Gary Anderson|gb-sct",
+       "b": "Jurjen van der Velde|nl"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-14",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Kim Huybrechts|be",
+       "b": "Haruki Muramatsu|jp"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(24) Rob Cross|gb-eng",
+       "b": "Derek Coulson|gb-wls"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(7) Ross Smith|gb-eng",
+       "b": "Rusty-Jake Rodriguez|at"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Michael Smith|gb-eng",
+       "b": "Brody Klinge|au"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-15",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Justin Hood|gb-eng",
+       "b": "Daniel Larsson|se"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(31) Daryl Gurney|gb-nir",
+       "b": "Andras Borbely|hu"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Alan Soutar|gb-sct",
+       "b": "Alexander Merkx|nl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(14) Ryan Searle|gb-eng",
+       "b": "Tom Sykes|gb-eng"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Cristo Reyes|es",
+       "b": "Archie Self|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "James Hurrell|gb-eng",
+       "b": "Charlie Manby|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(5) Jonny Clayton|gb-wls",
+       "b": "Joe Hunt|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(22) Damon Heta|au",
+       "b": "Anton Oestlund|se"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-16",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Sebastian Białecki|pl",
+       "b": "Christian Perez|ph"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Rob Owen|gb-wls",
+       "b": "David Cameron|ca"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(17) Kevin Doets|nl",
+       "b": "Dawid Herberg|pl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(13) Josh Rock|gb-nir",
+       "b": "Adam Gawlas|cz"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Karel Sedlacek|cz",
+       "b": "David Munyua|ke"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Raymond van Barneveld|nl",
+       "b": "Gemma Hayter|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(4) Luke Humphries|gb-eng",
+       "b": "Owen Bates|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(30) Niko Springer|de",
+       "b": "Tom Bissell|gb-eng"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-17",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Mensur Suljović|at",
+       "b": "Stef Kosters|nl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Ritchie Edhouse|gb-eng",
+       "b": "Darius Labanauskas|lt"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(23) Dirk van Duijvenbode|nl",
+       "b": "Rudie van Staden|za"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(10) Stephen Bunting|gb-eng",
+       "b": "Motomu Sakai|jp"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Bradley Brooks|gb-eng",
+       "b": "Paul Krohne|de"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(20) Jermaine Wattimena|nl",
+       "b": "Jesus Salate|ar"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(3) Gerwyn Price|gb-wls",
+       "b": "Raymond Smith|au"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Ricky Evans|gb-eng",
+       "b": "Darryl Pilgrim|gb-eng"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-18",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Brendan Dolan|ie",
+       "b": "Ryuta Arihara|jp"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(27) Ryan Joyce|gb-eng",
+       "b": "Leon Weber|de"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Peter Wright|gb-sct",
+       "b": "Henry Coates|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(12) Martin Schindler|de",
+       "b": "Mario Vandenbogaerde|be"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Mickey Mansell|ie",
+       "b": "Cam Crabtree|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Keane Barry|ie",
+       "b": "Fallon Sherrock|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(6) Michael van Gerwen|nl",
+       "b": "Jose Marques|pt"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(29) William O’Connor|ie",
+       "b": "Lihao Wen|cn"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-19",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Richard Veenstra|nl",
+       "b": "Man Lok Leung|hk"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Dave Chisnall|gb-eng",
+       "b": "Lisa Ashton|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(21) Krzysztof Ratajski|pl",
+       "b": "Jim Long|ca"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(15) Danny Noppert|nl",
+       "b": "Brayden Hall|ca"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Mike de Decker|be",
+       "b": "Nitin Kumar|in"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Ricardo Pietreczko|de",
+       "b": "Daniel Klose|de"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(9) Nathan Aspinall|gb-eng",
+       "b": "Jimmy van Schie|nl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(19) Luke Woodhouse|gb-eng",
+       "b": "Ben Robb|nz"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
