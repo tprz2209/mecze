@@ -1,7 +1,7 @@
 {"dni":[
- {"data":"2026-12-11","turniej":"MŚ PDC","tv":"CANAL+ Sport 5","sesje":[
+ {"data":"2026-12-11","turniej":"MŚ PDC","tv":"CANAL+ Sport 5, Superbet","sesje":[
   {"od":"20:15","mecze":[
-   {"runda":"1. runda","a":"(32) Joe Cullen|gb-eng","b":"Tommy Morris|gb-eng"},
+   {"runda":"1. runda","a":"(32) Joe Cullen|gb-eng","b":"Tommy Morris|gb-eng","wynik":"3-0","sr":["89,99","90,91"]},
    {"runda":"1. runda","a":"Max Hopp|de","b":"Greg Ritchie|gb-sct"},
    {"runda":"1. runda","a":"(1) Luke Littler|gb-eng","b":"Christian Kist|nl"},
    {"runda":"1. runda","a":"Jeffrey de Graaf|se","b":"David Fidler|cz"}
