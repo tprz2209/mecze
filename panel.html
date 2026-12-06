@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel meczów – Łączy Nas Dart</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#eef0f3;color:#1c2434;font-size:14px}
+header{background:#0b2a5b;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:1.1rem;margin:0;flex:1}
+button{font:inherit;cursor:pointer;border:1px solid #9aa3b2;background:#fff;border-radius:6px;padding:6px 12px;color:#1c2434}
+button:hover{background:#e6ebf5}
+button.glowny{background:#2563eb;color:#fff;border-color:#2563eb}
+button.glowny:hover{background:#1d4fc0}
+button.niebezp{color:#b3261e}
+button.mala{padding:3px 8px}
+input,select,textarea{font:inherit;border:1px solid #b6bcc8;border-radius:5px;padding:5px 7px;background:#fff;min-width:0;color:#1c2434}
+input::placeholder{color:#a3aab8;font-weight:400}
+input:focus,select:focus,textarea:focus{outline:2px solid #2563eb55;border-color:#2563eb}
+.pasek{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid #d5d9e0;align-items:center}
+#status{padding:8px 16px;font-weight:600;display:none}
+#status.ok{display:block;background:#e3f4e6;color:#14632b}
+#status.err{display:block;background:#fde7e5;color:#b3261e}
+#status.info{display:block;background:#e6edfb;color:#1d3f91}
+details{background:#fff;border-bottom:1px solid #d5d9e0;padding:8px 16px}
+summary{cursor:pointer;font-weight:600}
+.ustaw{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin-top:10px}
+.ustaw label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:#5b6475}
+.ustaw label.cala{grid-column:1/-1}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 16px;max-width:1500px;margin:0 auto}
+@media(min-width:1150px){.app{grid-template-columns:minmax(0,1fr) 440px}.podglad{position:sticky;top:12px;align-self:start}}
+.karta{background:#fff;border:1px solid #d5d9e0;border-radius:8px;padding:12px}
+.dzien-pola{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.dzien-pola label,.sesja-pola label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:#5b6475}
+.dzien-pola input{min-width:150px}
+.sesja{border:1px solid #c9cfda;border-radius:8px;margin-top:12px;background:#f8f9fb}
+.sesja-gl{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:10px;background:#dfe4ee;border-radius:8px 8px 0 0}
+.sesja-gl .sp{flex:1}
+.mecze{padding:8px 10px}
+.m{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 0;border-bottom:1px dashed #cfd4de}
+.m:last-child{border-bottom:0}
+.m .r{width:105px}.m .n{flex:1 1 150px}.m .k{width:84px}.m .w{width:56px;text-align:center;font-weight:700}.m .sr{width:66px;text-align:center}
+.m img{width:18px;height:auto}
+.m .fl{width:18px;display:inline-flex}
+.m .vs{color:#8a93a3}
+.m .nr{width:22px;color:#8a93a3;text-align:right;font-size:.8rem}
+.m .akc{display:flex;gap:3px;margin-left:auto}
+.opis{font-size:.75rem;color:#6b7385;margin:2px 0 4px}
+iframe{width:100%;border:0;display:block;background:#0b2a5b;border-radius:8px;min-height:200px}
+.podglad h3{margin:0 0 8px;font-size:.95rem}
+textarea.json{width:100%;height:130px;font-family:Consolas,monospace;font-size:.8rem}
+.pusto{padding:20px;text-align:center;color:#6b7385}
+</style>
+</head>
+<body>
+<header>
+  <h1>Panel meczów</h1>
+  <button id="b-kopiuj">Kopiuj JSON</button>
+  <button id="b-pobierz">Pobierz meczow.json</button>
+  <button id="b-publikuj" class="glowny">Opublikuj na GitHubie</button>
+</header>
+<div id="status"></div>
+
+<details id="ustawienia">
+  <summary>Ustawienia publikacji i wczytywania</summary>
+  <div class="ustaw">
+    <label>Repozytorium (konto/nazwa)<input id="u-repo" placeholder="tprz2209/mecze"></label>
+    <label>Gałąź<input id="u-galaz" placeholder="main"></label>
+    <label>Ścieżka pliku z danymi<input id="u-sciezka" placeholder="meczow.json"></label>
+    <label>Plik widżetu (do podglądu)<input id="u-widzet" placeholder="index.html"></label>
+    <label class="cala">Token GitHub (tylko do zapisu; zostaje w tej przeglądarce)
+      <input id="u-token" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+    <label class="cala" style="flex-direction:row;align-items:center;gap:6px"><input id="u-zapam" type="checkbox"> Zapamiętaj token w tej przeglądarce</label>
+  </div>
+  <div class="pasek" style="padding:10px 0 2px;background:none;border:0">
+    <button id="b-z-github">Wczytaj z GitHuba</button>
+    <button id="b-z-pliku">Wczytaj z pliku…</button>
+    <input id="plik" type="file" accept=".json,application/json" hidden>
+    <button id="b-z-serwera">Wczytaj meczow.json z tego samego folderu</button>
+  </div>
+  <details style="border:0;padding:6px 0"><summary>Wklej JSON</summary>
+    <textarea class="json" id="wklej" placeholder='{"dni":[ ... ]}'></textarea><br>
+    <button id="b-wklej">Wczytaj z pola</button>
+  </details>
+</details>
+
+<div class="app">
+  <main>
+    <div class="karta">
+      <div class="pasek" style="padding:0;border:0;background:none">
+        <label>Dzień: <select id="dzien"></select></label>
+        <button id="b-dzien-dodaj">+ Dzień</button>
+        <button id="b-dzien-powiel">Powiel dzień</button>
+        <button id="b-dzien-usun" class="niebezp">Usuń dzień</button>
+      </div>
+      <div id="edytor"></div>
+    </div>
+  </main>
+  <aside class="podglad karta">
+    <h3>Podgląd na żywo</h3>
+    <iframe id="pod" title="Podgląd widżetu"></iframe>
+    <p class="opis" id="pod-info"></p>
+  </aside>
+</div>
+
+<datalist id="dl-zaw"></datalist>
+<datalist id="dl-flagi"></datalist>
+<datalist id="dl-rundy"></datalist>
+
+<script>
+/* dane początkowe (kopia aktualnego meczow.json) */
+const START = {
+ "dni": [
+  {
+   "data": "2026-12-11",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "(32) Joe Cullen|gb-eng",
+       "b": "Tommy Morris|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Max Hopp|de",
+       "b": "Greg Ritchie|gb-sct"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(1) Luke Littler|gb-eng",
+       "b": "Christian Kist|nl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Jeffrey de Graaf|se",
+       "b": "David Fidler|cz"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-12",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Scott Williams|gb-eng",
+       "b": "Jeffrey de Zwaan|nl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(25) Cameron Menzies|gb-sct",
+       "b": "Jack Drayton|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Callan Rydz|gb-eng",
+       "b": "Kaya Baysal|tr"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(11) Wessel Nijman|nl",
+       "b": "Jamai van den Herik|nl"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Maik Kuivenhoven|nl",
+       "b": "Adam Sevada|us"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(26) Niels Zonneveld|nl",
+       "b": "Gary Mawson|us"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(8) James Wade|gb-eng",
+       "b": "Beau Greaves|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Gabriel Clemens|de",
+       "b": "Mal Cuming|au"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-13",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Ian White|gb-eng",
+       "b": "Kam Weng Cheng|mo"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Connor Scutt|gb-eng",
+       "b": "Carl Wilson|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(28) Andrew Gilding|gb-eng",
+       "b": "Lok Yin Lee|hk"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(16) Chris Dobey|gb-eng",
+       "b": "Cor Dekker|no"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Madars Razma|lv",
+       "b": "Paolo Nebrida|ph"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Lukas Wenig|de",
+       "b": "Vicky Pruim|se"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(2) Gian van Veen|nl",
+       "b": "Fred Krueger|us"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(18) Gary Anderson|gb-sct",
+       "b": "Jurjen van der Velde|nl"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-14",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Kim Huybrechts|be",
+       "b": "Haruki Muramatsu|jp"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(24) Rob Cross|gb-eng",
+       "b": "Derek Coulson|gb-wls"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(7) Ross Smith|gb-eng",
+       "b": "Rusty-Jake Rodriguez|at"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Michael Smith|gb-eng",
+       "b": "Brody Klinge|au"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-15",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Justin Hood|gb-eng",
+       "b": "Daniel Larsson|se"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(31) Daryl Gurney|gb-nir",
+       "b": "Andras Borbely|hu"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Alan Soutar|gb-sct",
+       "b": "Alexander Merkx|nl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(14) Ryan Searle|gb-eng",
+       "b": "Tom Sykes|gb-eng"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Cristo Reyes|es",
+       "b": "Archie Self|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "James Hurrell|gb-eng",
+       "b": "Charlie Manby|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(5) Jonny Clayton|gb-wls",
+       "b": "Joe Hunt|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(22) Damon Heta|au",
+       "b": "Anton Oestlund|se"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-16",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Sebastian Białecki|pl",
+       "b": "Christian Perez|ph"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Rob Owen|gb-wls",
+       "b": "David Cameron|ca"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(17) Kevin Doets|nl",
+       "b": "Dawid Herberg|pl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(13) Josh Rock|gb-nir",
+       "b": "Adam Gawlas|cz"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Karel Sedlacek|cz",
+       "b": "David Munyua|ke"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Raymond van Barneveld|nl",
+       "b": "Gemma Hayter|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(4) Luke Humphries|gb-eng",
+       "b": "Owen Bates|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(30) Niko Springer|de",
+       "b": "Tom Bissell|gb-eng"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-17",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Mensur Suljović|at",
+       "b": "Stef Kosters|nl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Ritchie Edhouse|gb-eng",
+       "b": "Darius Labanauskas|lt"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(23) Dirk van Duijvenbode|nl",
+       "b": "Rudie van Staden|za"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(10) Stephen Bunting|gb-eng",
+       "b": "Motomu Sakai|jp"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Bradley Brooks|gb-eng",
+       "b": "Paul Krohne|de"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(20) Jermaine Wattimena|nl",
+       "b": "Jesus Salate|ar"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(3) Gerwyn Price|gb-wls",
+       "b": "Raymond Smith|au"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Ricky Evans|gb-eng",
+       "b": "Darryl Pilgrim|gb-eng"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-18",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Brendan Dolan|ie",
+       "b": "Ryuta Arihara|jp"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(27) Ryan Joyce|gb-eng",
+       "b": "Leon Weber|de"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Peter Wright|gb-sct",
+       "b": "Henry Coates|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(12) Martin Schindler|de",
+       "b": "Mario Vandenbogaerde|be"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Mickey Mansell|ie",
+       "b": "Cam Crabtree|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Keane Barry|ie",
+       "b": "Fallon Sherrock|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(6) Michael van Gerwen|nl",
+       "b": "Jose Marques|pt"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(29) William O’Connor|ie",
+       "b": "Lihao Wen|cn"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "data": "2026-12-19",
+   "turniej": "MŚ PDC",
+   "tv": "CANAL+ Sport 5",
+   "sesje": [
+    {
+     "od": "13:40",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Richard Veenstra|nl",
+       "b": "Man Lok Leung|hk"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Dave Chisnall|gb-eng",
+       "b": "Lisa Ashton|gb-eng"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(21) Krzysztof Ratajski|pl",
+       "b": "Jim Long|ca"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(15) Danny Noppert|nl",
+       "b": "Brayden Hall|ca"
+      }
+     ]
+    },
+    {
+     "od": "20:15",
+     "mecze": [
+      {
+       "runda": "1. runda",
+       "a": "Mike de Decker|be",
+       "b": "Nitin Kumar|in"
+      },
+      {
+       "runda": "1. runda",
+       "a": "Ricardo Pietreczko|de",
+       "b": "Daniel Klose|de"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(9) Nathan Aspinall|gb-eng",
+       "b": "Jimmy van Schie|nl"
+      },
+      {
+       "runda": "1. runda",
+       "a": "(19) Luke Woodhouse|gb-eng",
+       "b": "Ben Robb|nz"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+};
+
+var LS="lnd-panel-v1", LSU="lnd-panel-ustawienia-v1";
+var M={dni:[]}, sel=0, zaw={}, tPod=null;
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---------- flagi (te same co w widżecie) ---------- */
+var FL_INNE={
+  "gb-eng":"https://emoji.discourse-cdn.com/twitter/england.png?v=12",
+  "gb-sct":"https://emoji.discourse-cdn.com/twitter/scotland.png?v=12",
+  "gb-wls":"https://emoji.discourse-cdn.com/twitter/wales.png?v=12",
+  "gb-nir":"https://laczynasdart.pl/wp-content/uploads/2024/02/ilrflag3.png"};
+function flagaUrl(k){
+  k=String(k||"").toLowerCase().trim(); if(!k) return "";
+  if(FL_INNE[k]) return FL_INNE[k];
+  if(!/^[a-z]{2}$/.test(k)) return "";
+  var h=function(c){return (0x1F1E6+c.charCodeAt(0)-97).toString(16)};
+  return "https://s.w.org/images/core/emoji/15.0.3/svg/"+h(k[0])+"-"+h(k[1])+".svg";
+}
+
+/* ---------- model ---------- */
+function parseP(t){var p=String(t||"").split("|");return {n:p[0].trim(),k:(p[1]||"").trim()}}
+function parseMecz(x,def){
+  if(typeof x==="string"){
+    var l=x,r="",w="",i=l.lastIndexOf(" # ");
+    if(i>0){r=l.slice(i+3).trim();l=l.slice(0,i)}
+    i=l.lastIndexOf(" = "); if(i>0){w=l.slice(i+3).trim();l=l.slice(0,i)}
+    var p=l.split(" - ");
+    return {runda:r||def||"",a:parseP(p[0]),b:parseP(p[1]),wynik:w,sr:["",""]};
+  }
+  var sr=x.sr&&x.sr.length===2?[String(x.sr[0]),String(x.sr[1])]:["",""];
+  return {runda:x.runda||def||"",a:parseP(x.a),b:parseP(x.b),wynik:x.wynik||"",sr:sr};
+}
+function normalizuj(j){
+  var arr=Array.isArray(j)?j:(j&&j.dni)||[];
+  return {dni:arr.map(function(d){return {data:d.data||"",turniej:d.turniej||"",tv:d.tv||"",
+    sesje:(d.sesje||[]).map(function(s){return {od:s.od||"",tv:s.tv||"",
+      mecze:(s.mecze||[]).map(function(m){return parseMecz(m,s.runda)})}})}})};
+}
+function jakoTekst(z){return z.n+(z.k?"|"+z.k:"")}
+function plain(){
+  var dni=M.dni.slice().sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:0});
+  return dni.map(function(d){return {data:d.data,turniej:d.turniej,tv:d.tv,sesje:d.sesje.map(function(s){
+    var o={od:s.od}; if(s.tv) o.tv=s.tv;
+    o.mecze=s.mecze.map(function(m){
+      var x={runda:m.runda,a:jakoTekst(m.a),b:jakoTekst(m.b)};
+      if(m.wynik) x.wynik=m.wynik;
+      if(m.sr[0]!==""&&m.sr[1]!=="") x.sr=[m.sr[0],m.sr[1]];
+      return x});
+    return o})}});
+}
+function toJSON(){
+  var q=JSON.stringify, d=plain(), out=['{"dni":['];
+  d.forEach(function(x,i){
+    out.push(' {"data":'+q(x.data)+',"turniej":'+q(x.turniej)+',"tv":'+q(x.tv)+',"sesje":[');
+    x.sesje.forEach(function(s,j){
+      out.push('  {"od":'+q(s.od)+(s.tv?',"tv":'+q(s.tv):'')+',"mecze":[');
+      s.mecze.forEach(function(m,k){out.push('   '+q(m)+(k<s.mecze.length-1?',':''))});
+      out.push('  ]}'+(j<x.sesje.length-1?',':''));
+    });
+    out.push(' ]}'+(i<d.length-1?',':''));
+  });
+  out.push(']}'); return out.join("\n")+"\n";
+}
+function zapisz(){try{localStorage.setItem(LS,JSON.stringify(M))}catch(e){}}
+
+/* ---------- walidacja ---------- */
+function sprawdz(){
+  var bl=[],daty={};
+  M.dni.forEach(function(d,i){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data)) bl.push("Dzień nr "+(i+1)+": brak poprawnej daty.");
+    if(daty[d.data]) bl.push("Data "+d.data+" występuje dwa razy.");
+    daty[d.data]=1;
+    d.sesje.forEach(function(s,j){
+      if(!/^\d{1,2}:\d{2}$/.test(s.od)) bl.push(d.data+", sesja "+(j+1)+": brak godziny („od”).");
+      s.mecze.forEach(function(m,k){
+        if(!m.a.n||!m.b.n) bl.push(d.data+", sesja "+(j+1)+", mecz "+(k+1)+": brak nazwiska.");
+        if((m.sr[0]===""||m.sr[1]==="")&&(m.sr[0]!==""||m.sr[1]!=="")) bl.push(d.data+", sesja "+(j+1)+", mecz "+(k+1)+": wpisz obie średnie albo żadnej.");
+      });
+    });
+  });
+  return bl;
+}
+
+/* ---------- status ---------- */
+function status(txt,kl){var s=$("#status");s.className=kl;s.textContent=txt;if(kl==="ok")setTimeout(function(){if(s.textContent===txt)s.className=""},6000)}
+
+/* ---------- rysowanie edytora ---------- */
+function bazaWiedzy(){
+  zaw={}; var kody={},rundy={};
+  M.dni.forEach(function(d){d.sesje.forEach(function(s){s.mecze.forEach(function(m){
+    [m.a,m.b].forEach(function(z){if(z.n&&z.k){zaw[z.n]=z.k; zaw[z.n.replace(/^\(\d+\)\s*/,"")]=z.k}; if(z.k)kody[z.k]=1});
+    if(m.runda)rundy[m.runda]=1})})});
+  "pl nl de be us ca au at cz se no ph jp hk cn in tr dk fi ie it es fr hu lt lv ch ru za nz sg kr gb-eng gb-sct gb-wls gb-nir".split(" ").forEach(function(k){kody[k]=1});
+  $("#dl-zaw").innerHTML=Object.keys(zaw).map(function(n){return '<option value="'+esc(n)+'">'}).join("");
+  $("#dl-flagi").innerHTML=Object.keys(kody).sort().map(function(n){return '<option value="'+esc(n)+'">'}).join("");
+  ["1. runda","2. runda","3. runda","Ćwierćfinał","Półfinał","Finał"].forEach(function(r){rundy[r]=1});
+  $("#dl-rundy").innerHTML=Object.keys(rundy).map(function(n){return '<option value="'+esc(n)+'">'}).join("");
+}
+function liczMeczy(d){return d.sesje.reduce(function(a,s){return a+s.mecze.length},0)}
+function opcjeDni(){
+  $("#dzien").innerHTML=M.dni.map(function(d,i){
+    return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(d.data||"(brak daty)")+' · '+liczMeczy(d)+' mecz.</option>'}).join("");
+}
+function pole(lvl,f,val,att){return 'data-lvl="'+lvl+'" data-f="'+f+'" value="'+esc(val)+'" '+(att||'')}
+function wierszMeczu(s,j,m,k,n){
+  var base='data-s="'+j+'" data-m="'+k+'" ';
+  function fl(z,id){var u=flagaUrl(z.k);return '<span class="fl" data-fl="'+id+'">'+(u?'<img src="'+u+'" alt="">':'')+'</span>'}
+  return '<div class="m" data-mm="'+j+'.'+k+'"><span class="nr">'+(k+1)+'.</span>'
+   +'<input class="r" list="dl-rundy" '+base+pole("m","runda",m.runda,'placeholder="runda"')+'>'
+   +'<input class="n" list="dl-zaw" '+base+pole("m","a.n",m.a.n,'placeholder="Zawodnik 1"')+'>'
+   +'<input class="k" list="dl-flagi" '+base+pole("m","a.k",m.a.k,'placeholder="flaga"')+'>'+fl(m.a,'a')
+   +'<span class="vs">–</span>'
+   +'<input class="n" list="dl-zaw" '+base+pole("m","b.n",m.b.n,'placeholder="Zawodnik 2"')+'>'
+   +'<input class="k" list="dl-flagi" '+base+pole("m","b.k",m.b.k,'placeholder="flaga"')+'>'+fl(m.b,'b')
+   +'<input class="w" '+base+pole("m","wynik",m.wynik,'placeholder="3-0" title="Wynik"')+'>'
+   +'<input class="sr" '+base+pole("m","sr0",m.sr[0],'placeholder="śr. 1" title="Średnia zawodnika 1"')+'>'
+   +'<input class="sr" '+base+pole("m","sr1",m.sr[1],'placeholder="śr. 2" title="Średnia zawodnika 2"')+'>'
+   +'<span class="akc"><button class="mala" data-act="m-gora" '+base+'title="Wyżej">↑</button><button class="mala" data-act="m-dol" '+base+'title="Niżej">↓</button><button class="mala niebezp" data-act="m-usun" '+base+'title="Usuń mecz">✕</button></span></div>';
+}
+function rysuj(fokus){
+  bazaWiedzy(); opcjeDni();
+  var d=M.dni[sel], e=$("#edytor");
+  if(!d){e.innerHTML='<div class="pusto">Brak dni. Kliknij „+ Dzień”.</div>';return podglad()}
+  var h='<div class="dzien-pola">'
+    +'<label>Data<input type="date" '+pole("d","data",d.data)+'></label>'
+    +'<label>Turniej<input '+pole("d","turniej",d.turniej,'placeholder="MŚ PDC"')+'></label>'
+    +'<label>Kanał TV (cały dzień)<input '+pole("d","tv",d.tv,'placeholder="CANAL+ Sport 5"')+'></label></div>';
+  d.sesje.forEach(function(s,j){
+    h+='<div class="sesja"><div class="sesja-gl"><div class="sesja-pola" style="display:flex;gap:10px;flex-wrap:wrap">'
+      +'<label>Sesja od<input type="time" data-s="'+j+'" '+pole("s","od",s.od)+'></label>'
+      +'<label>Własny kanał TV (opcjonalnie)<input data-s="'+j+'" '+pole("s","tv",s.tv,'placeholder="jak w całym dniu"')+'></label></div><span class="sp"></span>'
+      +'<button class="mala" data-act="s-gora" data-s="'+j+'">↑</button><button class="mala" data-act="s-dol" data-s="'+j+'">↓</button>'
+      +'<button class="mala niebezp" data-act="s-usun" data-s="'+j+'">Usuń sesję</button></div><div class="mecze">';
+    s.mecze.forEach(function(m,k){h+=wierszMeczu(s,j,m,k)});
+    if(!s.mecze.length) h+='<div class="pusto">Brak meczów w tej sesji.</div>';
+    h+='<button data-act="m-dodaj" data-s="'+j+'">+ Mecz</button></div></div>';
+  });
+  h+='<p><button data-act="s-dodaj" class="glowny">+ Sesja</button></p>';
+  e.innerHTML=h;
+  if(fokus){var el=e.querySelector('[data-mm="'+fokus+'"] input.n'); if(el)el.focus()}
+  podglad();
+}
+
+/* ---------- podgląd ---------- */
+function podglad(){
+  clearTimeout(tPod);
+  tPod=setTimeout(function(){
+    var f=$("#pod"), d=M.dni[sel];
+    try{f.contentWindow.postMessage({lndPodglad:plain(),dzien:d?d.data:""},"*")}catch(e){}
+  },120);
+}
+window.addEventListener("message",function(e){
+  var f=$("#pod");
+  if(e.source===f.contentWindow&&e.data&&e.data.lndWidget==="mecze") f.style.height=e.data.height+"px";
+});
+
+/* ---------- zdarzenia edytora ---------- */
+function ustaw(el){
+  var d=M.dni[sel], lvl=el.dataset.lvl, f=el.dataset.f, v=el.value;
+  if(lvl==="d"){d[f]=v; if(f==="data")opcjeDni()}
+  else{
+    var s=d.sesje[+el.dataset.s];
+    if(lvl==="s") s[f]=v;
+    else{
+      var m=s.mecze[+el.dataset.m];
+      if(f==="a.n")m.a.n=v; else if(f==="a.k")m.a.k=v; else if(f==="b.n")m.b.n=v; else if(f==="b.k")m.b.k=v;
+      else if(f==="sr0")m.sr[0]=v; else if(f==="sr1")m.sr[1]=v; else m[f]=v;
+    }
+  }
+}
+$("#edytor").addEventListener("input",function(e){
+  var el=e.target; if(!el.dataset||!el.dataset.f) return;
+  ustaw(el); zapisz(); podglad();
+  if(/\.k$/.test(el.dataset.f)){ /* odśwież miniaturę flagi */
+    var w=el.closest(".m").querySelector('[data-fl="'+el.dataset.f[0]+'"]'), u=flagaUrl(el.value);
+    w.innerHTML=u?'<img src="'+u+'" alt="">':'';
+  }
+});
+$("#edytor").addEventListener("change",function(e){
+  var el=e.target, f=el.dataset&&el.dataset.f;
+  if(f==="a.n"||f==="b.n"){ /* podpowiedz flagę ze znanych zawodników */
+    var k=zaw[el.value]||zaw[el.value.replace(/^\(\d+\)\s*/,"")];
+    var kEl=el.closest(".m").querySelector('[data-f="'+f[0]+'.k"]');
+    if(k&&kEl&&!kEl.value){kEl.value=k;kEl.dispatchEvent(new Event("input",{bubbles:true}))}
+  }
+});
+function przesun(arr,i,o){var j=i+o; if(j<0||j>=arr.length)return false; var t=arr[i];arr[i]=arr[j];arr[j]=t;return true}
+$("#edytor").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-act]"); if(!b) return;
+  var d=M.dni[sel], a=b.dataset.act, j=+b.dataset.s, k=+b.dataset.m, s=d.sesje[j], fok=null;
+  if(a==="m-dodaj"){
+    var ost=s.mecze[s.mecze.length-1];
+    s.mecze.push({runda:ost?ost.runda:"1. runda",a:{n:"",k:""},b:{n:"",k:""},wynik:"",sr:["",""]}); fok=j+"."+(s.mecze.length-1);
+  } else if(a==="m-usun"){ s.mecze.splice(k,1) }
+  else if(a==="m-gora"){ przesun(s.mecze,k,-1) } else if(a==="m-dol"){ przesun(s.mecze,k,1) }
+  else if(a==="s-dodaj"){ d.sesje.push({od:"20:15",tv:"",mecze:[]}) }
+  else if(a==="s-usun"){ if(!confirm("Usunąć całą sesję razem z meczami?")) return; d.sesje.splice(j,1) }
+  else if(a==="s-gora"){ przesun(d.sesje,j,-1) } else if(a==="s-dol"){ przesun(d.sesje,j,1) }
+  zapisz(); rysuj(fok);
+});
+$("#dzien").addEventListener("change",function(){sel=+this.value;rysuj()});
+function dodajDniISO(iso,n){return new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)+n)).toISOString().slice(0,10)}
+$("#b-dzien-dodaj").onclick=function(){
+  var o=M.dni[M.dni.length-1];
+  M.dni.push({data:o&&/^\d{4}-/.test(o.data)?dodajDniISO(o.data,1):"",turniej:o?o.turniej:"",tv:o?o.tv:"",sesje:[{od:"20:15",tv:"",mecze:[]}]});
+  sel=M.dni.length-1; zapisz(); rysuj();
+};
+$("#b-dzien-powiel").onclick=function(){
+  var d=M.dni[sel]; if(!d) return;
+  var c=JSON.parse(JSON.stringify(d)); if(/^\d{4}-/.test(c.data)) c.data=dodajDniISO(c.data,1);
+  c.sesje.forEach(function(s){s.mecze.forEach(function(m){m.wynik="";m.sr=["",""]})});
+  M.dni.splice(sel+1,0,c); sel++; zapisz(); rysuj();
+};
+$("#b-dzien-usun").onclick=function(){
+  var d=M.dni[sel]; if(!d) return;
+  if(!confirm("Usunąć dzień "+d.data+" razem ze wszystkimi meczami?")) return;
+  M.dni.splice(sel,1); sel=Math.max(0,Math.min(sel,M.dni.length-1)); zapisz(); rysuj();
+};
+
+/* ---------- ustawienia ---------- */
+var U={repo:"",galaz:"main",sciezka:"meczow.json",widzet:"index.html",token:"",zapam:false};
+function wczytajU(){try{Object.assign(U,JSON.parse(localStorage.getItem(LSU)||"{}"))}catch(e){}
+  $("#u-repo").value=U.repo;$("#u-galaz").value=U.galaz;$("#u-sciezka").value=U.sciezka;$("#u-widzet").value=U.widzet;$("#u-token").value=U.token;$("#u-zapam").checked=U.zapam}
+function czytajU(){
+  U.repo=$("#u-repo").value.trim();U.galaz=$("#u-galaz").value.trim()||"main";U.sciezka=$("#u-sciezka").value.trim()||"meczow.json";
+  U.widzet=$("#u-widzet").value.trim()||"index.html";U.token=$("#u-token").value.trim();U.zapam=$("#u-zapam").checked;
+  var kop=Object.assign({},U); if(!U.zapam) kop.token="";
+  try{localStorage.setItem(LSU,JSON.stringify(kop))}catch(e){}
+}
+document.querySelectorAll(".ustaw input").forEach(function(i){i.addEventListener("change",function(){czytajU();ustawPodglad()})});
+function ustawPodglad(){var f=$("#pod");var u=U.widzet;if(f.getAttribute("src")!==u){f.setAttribute("src",u)}$("#pod-info").textContent="Podgląd używa pliku „"+u+"” z tego samego folderu co panel."}
+$("#pod").addEventListener("load",podglad);
+
+/* ---------- wczytywanie danych ---------- */
+function wczytaj(j,skad){
+  var n=normalizuj(j); if(!n.dni.length&&!confirm("W pliku nie ma żadnych dni. Wczytać mimo to?")) return;
+  M=n; sel=0; zapisz(); rysuj(); status("Wczytano dane: "+skad+" ("+M.dni.length+" dni).","ok");
+}
+function b64dec(t){return decodeURIComponent(escape(atob(t.replace(/\n/g,""))))}
+function b64enc(t){return btoa(unescape(encodeURIComponent(t)))}
+function naglGH(){var h={"Accept":"application/vnd.github+json"}; if(U.token)h["Authorization"]="Bearer "+U.token; return h}
+function urlGH(){return "https://api.github.com/repos/"+U.repo+"/contents/"+U.sciezka.split("/").map(encodeURIComponent).join("/")}
+function bladGH(r){
+  if(r.status===401||r.status===403) return "GitHub odrzucił dostęp (kod "+r.status+"). Sprawdź token i jego uprawnienia (Contents: Read and write).";
+  if(r.status===404) return "Nie znaleziono repozytorium lub pliku (404). Sprawdź nazwę repozytorium, gałąź i ścieżkę.";
+  if(r.status===409||r.status===422) return "GitHub odrzucił zapis ("+r.status+"). Wczytaj najnowszą wersję z GitHuba i spróbuj ponownie.";
+  return "Błąd GitHuba: "+r.status;
+}
+$("#b-z-github").onclick=function(){
+  czytajU(); if(!/^[^/\s]+\/[^/\s]+$/.test(U.repo)) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
+  status("Wczytuję z GitHuba…","info");
+  fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
+   .then(function(r){if(!r.ok) throw new Error(bladGH(r)); return r.json()})
+   .then(function(o){wczytaj(JSON.parse(b64dec(o.content)),"GitHub")})
+   .catch(function(e){status(e.message||"Nie udało się wczytać z GitHuba.","err")});
+};
+$("#b-z-pliku").onclick=function(){$("#plik").click()};
+$("#plik").onchange=function(){
+  var f=this.files[0]; if(!f) return; var r=new FileReader();
+  r.onload=function(){try{wczytaj(JSON.parse(r.result),"plik "+f.name)}catch(e){status("To nie jest poprawny plik JSON.","err")}};
+  r.readAsText(f); this.value="";
+};
+$("#b-z-serwera").onclick=function(){
+  czytajU(); var p=U.sciezka.split("/").pop();
+  fetch(p+"?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){wczytaj(j,p)})
+   .catch(function(){status("Nie można odczytać pliku z folderu (przeglądarka blokuje to przy otwarciu pliku z dysku). Użyj „Wczytaj z pliku…” albo „Wczytaj z GitHuba”.","err")});
+};
+$("#b-wklej").onclick=function(){try{wczytaj(JSON.parse($("#wklej").value),"wklejony JSON")}catch(e){status("To nie jest poprawny JSON.","err")}};
+
+/* ---------- wyjście ---------- */
+function przedWyjsciem(){var bl=sprawdz(); if(bl.length){status("Popraw przed zapisem: "+bl.slice(0,3).join(" ")+(bl.length>3?" (+"+(bl.length-3)+" więcej)":""),"err");return false} return true}
+$("#b-kopiuj").onclick=function(){
+  if(!przedWyjsciem()) return; var t=toJSON();
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){status("Skopiowano JSON do schowka.","ok")})
+   .catch(function(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");status("Skopiowano JSON do schowka.","ok")}catch(e){status("Nie udało się skopiować – użyj „Pobierz”.","err")}a.remove()});
+};
+$("#b-pobierz").onclick=function(){
+  if(!przedWyjsciem()) return; czytajU();
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([toJSON()],{type:"application/json"}));
+  a.download=U.sciezka.split("/").pop(); document.body.appendChild(a); a.click(); a.remove(); status("Pobrano plik "+a.download+".","ok");
+};
+$("#b-publikuj").onclick=function(){
+  czytajU(); if(!przedWyjsciem()) return;
+  if(!/^[^/\s]+\/[^/\s]+$/.test(U.repo)) return status("Wpisz repozytorium w ustawieniach, np. konto/nazwa.","err");
+  if(!U.token) return status("Wklej token GitHub w ustawieniach.","err");
+  var tresc=toJSON(); status("Publikuję…","info");
+  fetch(urlGH()+"?ref="+encodeURIComponent(U.galaz),{headers:naglGH(),cache:"no-store"})
+   .then(function(r){ if(r.status===404) return {}; if(!r.ok) throw new Error(bladGH(r)); return r.json() })
+   .then(function(o){
+     var body={message:"Aktualizacja meczów (panel)",content:b64enc(tresc),branch:U.galaz}; if(o.sha) body.sha=o.sha;
+     return fetch(urlGH(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},naglGH()),body:JSON.stringify(body)});
+   })
+   .then(function(r){ if(!r.ok) throw new Error(bladGH(r)); return r.json() })
+   .then(function(){status("Opublikowano. Zmiany na stronie pojawią się zwykle w ciągu 1–2 minut.","ok")})
+   .catch(function(e){status(e.message||"Nie udało się opublikować.","err")});
+};
+
+/* ---------- start ---------- */
+wczytajU(); ustawPodglad();
+try{var szk=localStorage.getItem(LS); M=szk?normalizuj(JSON.parse(szk)):normalizuj(START)}catch(e){M=normalizuj(START)}
+if(!M.dni.length) M=normalizuj(START);
+rysuj();
+</script>
+</body>
+</html>
